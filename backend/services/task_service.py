@@ -1,3 +1,4 @@
+import asyncio
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func
 from models.task import Task, PriorityEnum, StatusEnum
@@ -7,6 +8,48 @@ from schemas.task import TaskCreate, TaskUpdate
 from fastapi import HTTPException
 from typing import Optional
 from datetime import datetime
+from services.email_service import send_task_assignment_email
+
+
+def _fire_assignment_email(person: Person, task: Task) -> None:
+    """Schedule an async email without blocking the request."""
+    due = task.end_date.strftime("%B %d, %Y") if task.end_date else None
+    try:
+        loop = asyncio.get_event_loop()
+        if loop.is_running():
+            loop.create_task(
+                send_task_assignment_email(
+                    assignee_email=person.email,
+                    assignee_name=person.name,
+                    task_title=task.title,
+                    task_description=task.description or "",
+                    priority=task.priority.value if hasattr(task.priority, "value") else str(task.priority),
+                    due_date=due,
+                )
+            )
+        else:
+            loop.run_until_complete(
+                send_task_assignment_email(
+                    assignee_email=person.email,
+                    assignee_name=person.name,
+                    task_title=task.title,
+                    task_description=task.description or "",
+                    priority=task.priority.value if hasattr(task.priority, "value") else str(task.priority),
+                    due_date=due,
+                )
+            )
+    except RuntimeError:
+        asyncio.run(
+            send_task_assignment_email(
+                assignee_email=person.email,
+                assignee_name=person.name,
+                task_title=task.title,
+                task_description=task.description or "",
+                priority=task.priority.value if hasattr(task.priority, "value") else str(task.priority),
+                due_date=due,
+            )
+        )
+
 
 class TaskService:
 
@@ -25,7 +68,6 @@ class TaskService:
             joinedload(Task.category)
         )
 
-        # Filters
         if status:
             query = query.filter(Task.status == status)
         if priority:
@@ -35,7 +77,6 @@ class TaskService:
         if category_id:
             query = query.filter(Task.category_id == category_id)
 
-        # Sorting
         sort_col = getattr(Task, sort_by, Task.created_at)
         if order == "desc":
             query = query.order_by(sort_col.desc())
@@ -56,13 +97,11 @@ class TaskService:
 
     @staticmethod
     def create(db: Session, data: TaskCreate):
-        # Validate assignee exists
         if data.assignee_id:
             person = db.query(Person).filter(Person.id == data.assignee_id).first()
             if not person:
                 raise HTTPException(status_code=404, detail="Assignee not found")
 
-        # Validate category exists
         if data.category_id:
             category = db.query(Category).filter(Category.id == data.category_id).first()
             if not category:
@@ -73,7 +112,12 @@ class TaskService:
         db.commit()
         db.refresh(task)
 
-        # Reload with relationships
+        # Send assignment email if assignee present
+        if data.assignee_id:
+            person = db.query(Person).filter(Person.id == data.assignee_id).first()
+            if person:
+                _fire_assignment_email(person, task)
+
         return TaskService.get_by_id(db, task.id)
 
     @staticmethod
@@ -82,12 +126,23 @@ class TaskService:
         if not task:
             raise HTTPException(status_code=404, detail="Task not found")
 
-        for key, value in data.model_dump(exclude_none=True).items():
+        old_assignee_id = task.assignee_id
+        update_data = data.model_dump(exclude_none=True)
+
+        for key, value in update_data.items():
             setattr(task, key, value)
 
         task.updated_at = datetime.utcnow()
         db.commit()
         db.refresh(task)
+
+        # Send email if assignee changed to a new person
+        new_assignee_id = update_data.get("assignee_id")
+        if new_assignee_id and new_assignee_id != old_assignee_id:
+            person = db.query(Person).filter(Person.id == new_assignee_id).first()
+            if person:
+                _fire_assignment_email(person, task)
+
         return TaskService.get_by_id(db, task_id)
 
     @staticmethod
@@ -109,7 +164,6 @@ class TaskService:
         todo = db.query(func.count(Task.id))\
             .filter(Task.status == StatusEnum.todo).scalar()
 
-        # Priority breakdown
         high = db.query(func.count(Task.id))\
             .filter(Task.priority == PriorityEnum.high).scalar()
         medium = db.query(func.count(Task.id))\
@@ -117,7 +171,6 @@ class TaskService:
         low = db.query(func.count(Task.id))\
             .filter(Task.priority == PriorityEnum.low).scalar()
 
-        # Progress percentage
         progress = round((completed / total * 100), 1) if total > 0 else 0
 
         return {

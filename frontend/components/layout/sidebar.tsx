@@ -1,18 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import ThemeToggle from "./ThemeToggle";
 import {
   HiHome, HiClipboardList, HiUsers,
-  HiTag, HiBell, HiChevronLeft, HiChevronRight
+  HiTag, HiBell, HiChevronLeft, HiChevronRight, HiLogout
 } from "react-icons/hi";
 import { useNotifications } from "@/context/NotificationContext";
+import { useAuth } from "@/context/AuthContext";
 import { useState } from "react";
 
 const navItems = [
-  { href: "/",          label: "Dashboard",  icon: HiHome          },
+  { href: "/dashboard", label: "Dashboard",  icon: HiHome          },
   { href: "/tasks",     label: "Tasks",      icon: HiClipboardList },
   { href: "/people",    label: "People",     icon: HiUsers         },
   { href: "/categories",label: "Categories", icon: HiTag           },
@@ -20,8 +21,15 @@ const navItems = [
 
 export default function Sidebar({ mobileOpen, onClose }: { mobileOpen?: boolean; onClose?: () => void }) {
   const pathname = usePathname();
+  const router   = useRouter();
   const { unreadCount } = useNotifications();
+  const { user, logout } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
+
+  const handleLogout = () => {
+    logout();
+    router.push("/");
+  };
 
   const content = (
     <>
@@ -94,28 +102,46 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen?: boolean;
         </Link>
       </nav>
 
-      {/* Bottom — Theme Toggle */}
+      {/* Bottom — User + Theme + Logout */}
       <div className={cn(
-        "px-4 py-4 border-t border-slate-200 dark:border-dark-border",
-        "flex items-center gap-3",
-        collapsed && "justify-center px-0"
+        "px-4 py-4 border-t border-slate-200 dark:border-dark-border space-y-2",
+        collapsed && "px-2"
       )}>
-        <ThemeToggle />
-        {!collapsed && (
-          <span className="text-xs text-slate-500 dark:text-dark-text">
-            Dark Mode
-          </span>
+        {/* User info */}
+        {!collapsed && user && (
+          <div className="flex items-center gap-2 px-1 pb-1">
+            <div className="w-7 h-7 rounded-full bg-primary-500 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+              {user.name.charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">{user.name}</p>
+              <p className="text-[10px] text-slate-400 truncate">{user.email}</p>
+            </div>
+          </div>
         )}
+        <div className={cn("flex items-center gap-2", collapsed && "justify-center")}>
+          <ThemeToggle />
+          {!collapsed && (
+            <span className="text-xs text-slate-500 dark:text-dark-text flex-1">Dark Mode</span>
+          )}
+          <button
+            onClick={handleLogout}
+            title="Sign out"
+            className="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-slate-400 hover:text-red-500 transition-colors"
+          >
+            <HiLogout className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
-      {/* Collapse Button */}
+      {/* Collapse Button — desktop only */}
       <button
         onClick={() => setCollapsed(!collapsed)}
         className={cn(
-          "absolute -right-3 top-8",
+          "absolute -right-3 top-8 hidden md:flex",
           "w-6 h-6 bg-white dark:bg-dark-card rounded-full",
           "border border-slate-200 dark:border-dark-border",
-          "flex items-center justify-center shadow-sm",
+          "items-center justify-center shadow-sm",
           "hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
         )}
       >

@@ -23,10 +23,10 @@ export default function NotificationsPage() {
   }, [fetchNotifications]);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-5">
+    <div className="max-w-2xl mx-auto space-y-4 sm:space-y-5">
 
       {/* Top Bar */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-slate-500 dark:text-dark-text">
           {notifications.length} notifications
         </p>
@@ -50,7 +50,7 @@ export default function NotificationsPage() {
             <div
               key={i}
               className={cn(
-                "flex items-start gap-4 p-4 rounded-2xl",
+                "flex items-start gap-3 sm:gap-4 p-3 sm:p-4 rounded-2xl",
                 "bg-white dark:bg-dark-card",
                 "border transition-all duration-200 hover:shadow-md",
                 n.type === "overdue"

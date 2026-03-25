@@ -16,40 +16,30 @@ export default function PeoplePage() {
   const { people, loading, createPerson, updatePerson, deletePerson } = usePeople();
 
   const handleSave = async (data: PersonFormData) => {
-    if (editingPerson) {
-      await updatePerson(editingPerson.id, data);
-    } else {
-      await createPerson(data);
-    }
+    if (editingPerson) await updatePerson(editingPerson.id, data);
+    else               await createPerson(data);
   };
 
-  const handleEdit = (person: Person) => {
-    setEditingPerson(person);
-    setModalOpen(true);
-  };
-
-  const handleCreate = () => {
-    setEditingPerson(null);
-    setModalOpen(true);
-  };
+  const handleEdit = (person: Person) => { setEditingPerson(person); setModalOpen(true); };
+  const handleCreate = () => { setEditingPerson(null); setModalOpen(true); };
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
         {[...Array(6)].map((_, i) => (
-          <div key={i} className="h-36 rounded-2xl bg-slate-200 dark:bg-slate-700 animate-pulse" />
+          <div key={i} className="h-32 sm:h-36 rounded-2xl bg-slate-200 dark:bg-slate-700 animate-pulse" />
         ))}
       </div>
     );
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
 
       {/* Top Bar */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-slate-500 dark:text-dark-text">
-          {people.length} people
+          {people.length} {people.length === 1 ? "person" : "people"}
         </p>
         <Button variant="primary" onClick={handleCreate}>
           <HiPlus className="w-4 h-4" />
@@ -71,19 +61,13 @@ export default function PeoplePage() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
           {people.map(person => (
-            <PersonCard
-              key={person.id}
-              person={person}
-              onEdit={handleEdit}
-              onDelete={deletePerson}
-            />
+            <PersonCard key={person.id} person={person} onEdit={handleEdit} onDelete={deletePerson} />
           ))}
         </div>
       )}
 
-      {/* Modal */}
       <PersonModal
         isOpen={modalOpen}
         onClose={() => { setModalOpen(false); setEditingPerson(null); }}

@@ -17,7 +17,6 @@ export default function Modal({
 }: ModalProps) {
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  // ESC key se close
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -26,7 +25,6 @@ export default function Modal({
     return () => document.removeEventListener("keydown", handler);
   }, [isOpen, onClose]);
 
-  // Body scroll lock
   useEffect(() => {
     document.body.style.overflow = isOpen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -35,26 +33,34 @@ export default function Modal({
   if (!isOpen) return null;
 
   const sizes = {
-    sm:  "max-w-sm",
-    md:  "max-w-md",
-    lg:  "max-w-lg",
-    xl:  "max-w-2xl",
+    sm:  "sm:max-w-sm",
+    md:  "sm:max-w-md",
+    lg:  "sm:max-w-lg",
+    xl:  "sm:max-w-2xl",
   };
 
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/50 backdrop-blur-sm"
       onClick={(e) => { if (e.target === overlayRef.current) onClose(); }}
     >
       <div className={cn(
-        "w-full bg-white dark:bg-dark-card rounded-2xl shadow-2xl",
-        "animate-in fade-in-0 zoom-in-95 duration-200",
+        "w-full bg-white dark:bg-dark-card shadow-2xl",
+        /* mobile: slide-up sheet with rounded top corners */
+        "rounded-t-3xl sm:rounded-2xl",
+        /* max height — scrollable on mobile */
+        "max-h-[92dvh] sm:max-h-[90vh] flex flex-col",
         sizes[size]
       )}>
+        {/* drag handle (mobile only) */}
+        <div className="flex justify-center pt-3 pb-1 sm:hidden">
+          <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
+        </div>
+
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-dark-border">
-          <h2 className="text-lg font-semibold text-slate-800 dark:text-white">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-dark-border flex-shrink-0">
+          <h2 className="text-base font-semibold text-slate-800 dark:text-white">
             {title}
           </h2>
           <button
@@ -65,8 +71,8 @@ export default function Modal({
           </button>
         </div>
 
-        {/* Content */}
-        <div className="px-6 py-5">
+        {/* Content — scrollable */}
+        <div className="px-5 py-5 overflow-y-auto flex-1">
           {children}
         </div>
       </div>

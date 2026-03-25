@@ -8,10 +8,12 @@ export default function NotificationToast() {
 
   return (
     <Toaster
-      position="top-right"
+      position="top-center"
       reverseOrder={false}
+      gutter={8}
+      containerStyle={{ top: 16, left: 16, right: 16 }}
       toastOptions={{
-        duration: 3000,
+        duration: 5000,
         style: {
           background: theme === "dark" ? "#1e293b" : "#ffffff",
           color:      theme === "dark" ? "#f1f5f9" : "#1e293b",
@@ -20,6 +22,7 @@ export default function NotificationToast() {
           fontSize: "14px",
           padding: "12px 16px",
           boxShadow: "0 10px 40px rgba(0,0,0,0.12)",
+          maxWidth: "min(400px, calc(100vw - 32px))",
         },
         success: {
           iconTheme: {

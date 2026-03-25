@@ -9,7 +9,8 @@ class Person(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
     email = Column(String, unique=True, nullable=False)
-    avatar_color = Column(String, default="#6366f1")  # random color for avatar
+    avatar_color = Column(String, default="#6366f1")
+    avatar_emoji = Column(String, nullable=True)  # optional emoji for profile
     created_at = Column(DateTime, default=datetime.utcnow)
 
     # Relationship — ek person ke multiple tasks

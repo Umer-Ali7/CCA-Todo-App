@@ -1,11 +1,26 @@
 export type Priority = "low" | "medium" | "high";
 export type Status   = "todo" | "in_progress" | "completed";
 
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface AuthTokenResponse {
+  access_token: string;
+  token_type: string;
+  user: User;
+}
+
 export interface Person {
   id: number;
   name: string;
   email: string;
   avatar_color: string;
+  avatar_emoji?: string;
   created_at: string;
   task_count: number;
 }
@@ -75,6 +90,7 @@ export interface PersonFormData {
   name: string;
   email: string;
   avatar_color: string;
+  avatar_emoji?: string;
 }
 
 export interface CategoryFormData {

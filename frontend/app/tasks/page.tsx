@@ -44,12 +44,8 @@ export default function TasksPage() {
     order:       filters.order,
   };
 
-  const {
-    tasks, loading, createTask,
-    updateTask, deleteTask, updateStatus
-  } = useTasks(apiFilters);
+  const { tasks, loading, createTask, updateTask, deleteTask, updateStatus } = useTasks(apiFilters);
 
-  // Read search query from URL and filter tasks client-side
   const searchParams = useSearchParams();
   const q = (searchParams?.get("q") || "").toLowerCase();
   const displayedTasks = q
@@ -60,46 +56,30 @@ export default function TasksPage() {
   const { categories } = useCategories();
 
   const handleSave = async (data: TaskFormData) => {
-    if (editingTask) {
-      await updateTask(editingTask.id, data);
-    } else {
-      await createTask(data);
-    }
+    if (editingTask) await updateTask(editingTask.id, data);
+    else             await createTask(data);
   };
 
-  const handleEdit = (task: Task) => {
-    setEditingTask(task);
-    setModalOpen(true);
-  };
-
-  const handleCreate = () => {
-    setEditingTask(null);
-    setModalOpen(true);
-  };
+  const handleEdit = (task: Task) => { setEditingTask(task); setModalOpen(true); };
+  const handleCreate = () => { setEditingTask(null); setModalOpen(true); };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
 
       {/* Top Bar */}
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-slate-500 dark:text-dark-text">
-            {loading ? "Loading..." : `${tasks.length} tasks found`}
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-slate-500 dark:text-dark-text">
+          {loading ? "Loading…" : `${tasks.length} task${tasks.length !== 1 ? "s" : ""}`}
+        </p>
         <Button variant="primary" onClick={handleCreate}>
           <HiPlus className="w-4 h-4" />
-          New Task
+          <span className="hidden xs:inline">New Task</span>
+          <span className="xs:hidden">New</span>
         </Button>
       </div>
 
       {/* Filters */}
-      <TaskFilters
-        filters={filters}
-        onChange={setFilters}
-        people={people}
-        categories={categories}
-      />
+      <TaskFilters filters={filters} onChange={setFilters} people={people} categories={categories} />
 
       {/* Task List */}
       <TaskList
@@ -114,10 +94,7 @@ export default function TasksPage() {
       {/* Modal */}
       <TaskModal
         isOpen={modalOpen}
-        onClose={() => {
-          setModalOpen(false);
-          setEditingTask(null);
-        }}
+        onClose={() => { setModalOpen(false); setEditingTask(null); }}
         onSave={handleSave}
         task={editingTask}
         people={people}

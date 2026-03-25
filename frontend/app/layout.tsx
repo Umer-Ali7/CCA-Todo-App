@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider }        from "@/context/ThemeContext";
 import { NotificationProvider } from "@/context/NotificationContext";
+import { AuthProvider }         from "@/context/AuthContext";
 import LayoutShell               from "@/components/layout/LayoutShell";
 import NotificationToast        from "@/components/ui/NotificationToast";
 
@@ -19,14 +20,16 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body>
         <ThemeProvider>
-          <NotificationProvider>
-            <LayoutShell>
-              {children}
-            </LayoutShell>
+          <AuthProvider>
+            <NotificationProvider>
+              <LayoutShell>
+                {children}
+              </LayoutShell>
 
-            {/* Global Toast */}
-            <NotificationToast />
-          </NotificationProvider>
+              {/* Global Toast */}
+              <NotificationToast />
+            </NotificationProvider>
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

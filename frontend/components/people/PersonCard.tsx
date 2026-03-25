@@ -28,6 +28,7 @@ export default function PersonCard({
           <Avatar
             name={person.name}
             color={person.avatar_color}
+            emoji={person.avatar_emoji}
             size="lg"
           />
           <div>
@@ -41,8 +42,8 @@ export default function PersonCard({
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        {/* Actions — visible on touch, hover on desktop */}
+        <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
           <button
             onClick={() => onEdit(person)}
             className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 transition-colors"

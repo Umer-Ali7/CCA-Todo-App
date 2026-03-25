@@ -18,10 +18,8 @@ export default function RecentTasks({ tasks }: RecentTasksProps) {
     <div className="bg-white dark:bg-dark-card rounded-2xl border border-slate-200 dark:border-dark-border overflow-hidden">
 
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-dark-border">
-        <h3 className="text-sm font-semibold text-slate-700 dark:text-white">
-          Recent Tasks
-        </h3>
+      <div className="flex items-center justify-between px-4 sm:px-5 py-4 border-b border-slate-200 dark:border-dark-border">
+        <h3 className="text-sm font-semibold text-slate-700 dark:text-white">Recent Tasks</h3>
         <Link
           href="/tasks"
           className="flex items-center gap-1 text-xs text-primary-500 hover:text-primary-600 font-medium transition-colors"
@@ -33,18 +31,16 @@ export default function RecentTasks({ tasks }: RecentTasksProps) {
       {/* Task Rows */}
       <div className="divide-y divide-slate-100 dark:divide-dark-border">
         {recent.length === 0 ? (
-          <div className="py-12 text-center text-sm text-slate-400">
-            No tasks yet 📭
-          </div>
+          <div className="py-12 text-center text-sm text-slate-400">No tasks yet 📭</div>
         ) : (
           recent.map(task => {
             const overdue = isOverdue(task.end_date) && task.status !== "completed";
             return (
               <div
                 key={task.id}
-                className="flex items-center gap-3 px-5 py-3.5 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors"
+                className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors"
               >
-                {/* Title */}
+                {/* Title + category */}
                 <div className="flex-1 min-w-0">
                   <p className={cn(
                     "text-sm font-medium truncate",
@@ -54,9 +50,9 @@ export default function RecentTasks({ tasks }: RecentTasksProps) {
                   )}>
                     {task.title}
                   </p>
-                  <div className="flex items-center gap-2 mt-0.5">
+                  <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                     {task.category && (
-                      <span className="text-xs text-slate-400">
+                      <span className="text-xs text-slate-400 hidden sm:inline">
                         {task.category.icon} {task.category.name}
                       </span>
                     )}
@@ -69,21 +65,25 @@ export default function RecentTasks({ tasks }: RecentTasksProps) {
                   </div>
                 </div>
 
-                {/* Badges */}
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <Badge type="priority" value={task.priority} />
-                  <Badge type="status"   value={task.status}   />
+                {/* Status badge — always shown */}
+                <div className="flex-shrink-0">
+                  <Badge type="status" value={task.status} />
                 </div>
 
-                {/* Due Date */}
+                {/* Priority badge — hidden on small screens */}
+                <div className="flex-shrink-0 hidden sm:block">
+                  <Badge type="priority" value={task.priority} />
+                </div>
+
+                {/* Due date — only large screens */}
                 <span className={cn(
-                  "text-xs flex-shrink-0 hidden lg:block",
+                  "text-xs flex-shrink-0 hidden lg:block w-16 text-right",
                   overdue ? "text-red-500" : "text-slate-400"
                 )}>
                   {formatDate(task.end_date)}
                 </span>
 
-                {/* Assignee */}
+                {/* Assignee avatar */}
                 {task.assignee && (
                   <Avatar
                     name={task.assignee.name}

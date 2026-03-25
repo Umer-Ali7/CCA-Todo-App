@@ -22,12 +22,9 @@ export default function TaskList({
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
         {[...Array(6)].map((_, i) => (
-          <div
-            key={i}
-            className="h-44 rounded-2xl bg-slate-100 dark:bg-slate-700/50 animate-pulse"
-          />
+          <div key={i} className="h-36 sm:h-44 rounded-2xl bg-slate-100 dark:bg-slate-700/50 animate-pulse" />
         ))}
       </div>
     );
@@ -50,7 +47,7 @@ export default function TaskList({
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
       {tasks.map(task => (
         <TaskCard
           key={task.id}

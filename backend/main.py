@@ -5,7 +5,8 @@ from routes import (
     tasks_router,
     people_router,
     categories_router,
-    dashboard_router
+    dashboard_router,
+    auth_router
 )
 from apscheduler.schedulers.background import BackgroundScheduler
 from database import SessionLocal
@@ -31,6 +32,7 @@ app.add_middleware(
 )
 
 # Routers register
+app.include_router(auth_router)
 app.include_router(tasks_router)
 app.include_router(people_router)
 app.include_router(categories_router)

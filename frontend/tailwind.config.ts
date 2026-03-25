@@ -9,6 +9,9 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      screens: {
+        xs: "480px",   // extra-small: large phones landscape / small tablets
+      },
       colors: {
         primary: {
           50:  "#eef2ff",

@@ -27,7 +27,7 @@ const defaultForm: TaskFormData = {
 };
 
 const inputClass = `
-  w-full px-3 py-2 text-sm rounded-xl border
+  w-full px-3 py-2.5 text-sm rounded-xl border
   bg-white dark:bg-slate-700/50
   border-slate-200 dark:border-dark-border
   text-slate-700 dark:text-slate-200
@@ -44,7 +44,18 @@ export default function TaskModal({
   const [form, setForm]       = useState<TaskFormData>(defaultForm);
   const [loading, setLoading] = useState(false);
 
-  // Edit mode mein form populate karo
+  // UTC ISO string (from backend) → "YYYY-MM-DDTHH:mm" for datetime-local input
+  const utcToLocal = (utcStr?: string | null): string => {
+    if (!utcStr) return "";
+    const d = new Date(utcStr.includes("Z") || utcStr.includes("+") ? utcStr : utcStr + "Z");
+    if (isNaN(d.getTime())) return "";
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  // Local datetime-local string → UTC ISO string for backend
+  const toUTC = (local: string): string => local ? new Date(local).toISOString() : "";
+
   useEffect(() => {
     if (task) {
       setForm({
@@ -52,18 +63,19 @@ export default function TaskModal({
         description: task.description ?? "",
         priority:    task.priority,
         status:      task.status,
-        start_date:  task.start_date?.slice(0, 16) ?? "",
-        end_date:    task.end_date?.slice(0, 16) ?? "",
-        reminder_at: task.reminder_at?.slice(0, 16) ?? "",
+        start_date:  utcToLocal(task.start_date),
+        end_date:    utcToLocal(task.end_date),
+        reminder_at: utcToLocal(task.reminder_at),
         assignee_id: task.assignee_id,
         category_id: task.category_id,
       });
     } else {
       setForm(defaultForm);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [task, isOpen]);
 
-  const update = (key: keyof TaskFormData, value: any) => {
+  const update = (key: keyof TaskFormData, value: unknown) => {
     setForm(prev => ({ ...prev, [key]: value }));
   };
 
@@ -71,7 +83,12 @@ export default function TaskModal({
     if (!form.title.trim()) return;
     setLoading(true);
     try {
-      await onSave(form);
+      await onSave({
+        ...form,
+        start_date:  toUTC(form.start_date),
+        end_date:    toUTC(form.end_date),
+        reminder_at: toUTC(form.reminder_at),
+      });
       onClose();
     } finally {
       setLoading(false);
@@ -111,15 +128,11 @@ export default function TaskModal({
           />
         </div>
 
-        {/* Priority & Status */}
-        <div className="grid grid-cols-2 gap-3">
+        {/* Priority & Status — stack on xs, 2-col on sm+ */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className={labelClass}>Priority</label>
-            <select
-              value={form.priority}
-              onChange={e => update("priority", e.target.value)}
-              className={inputClass}
-            >
+            <select value={form.priority} onChange={e => update("priority", e.target.value)} className={inputClass}>
               <option value="low">🟢 Low</option>
               <option value="medium">🟡 Medium</option>
               <option value="high">🔴 High</option>
@@ -127,11 +140,7 @@ export default function TaskModal({
           </div>
           <div>
             <label className={labelClass}>Status</label>
-            <select
-              value={form.status}
-              onChange={e => update("status", e.target.value)}
-              className={inputClass}
-            >
+            <select value={form.status} onChange={e => update("status", e.target.value)} className={inputClass}>
               <option value="todo">To Do</option>
               <option value="in_progress">In Progress</option>
               <option value="completed">Completed</option>
@@ -140,40 +149,25 @@ export default function TaskModal({
         </div>
 
         {/* Start & End Date */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className={labelClass}>Start Date</label>
-            <input
-              type="datetime-local"
-              value={form.start_date}
-              onChange={e => update("start_date", e.target.value)}
-              className={inputClass}
-            />
+            <input type="datetime-local" value={form.start_date} onChange={e => update("start_date", e.target.value)} className={inputClass} />
           </div>
           <div>
             <label className={labelClass}>End Date</label>
-            <input
-              type="datetime-local"
-              value={form.end_date}
-              onChange={e => update("end_date", e.target.value)}
-              className={inputClass}
-            />
+            <input type="datetime-local" value={form.end_date} onChange={e => update("end_date", e.target.value)} className={inputClass} />
           </div>
         </div>
 
         {/* Reminder */}
         <div>
           <label className={labelClass}>🔔 Reminder</label>
-          <input
-            type="datetime-local"
-            value={form.reminder_at}
-            onChange={e => update("reminder_at", e.target.value)}
-            className={inputClass}
-          />
+          <input type="datetime-local" value={form.reminder_at} onChange={e => update("reminder_at", e.target.value)} className={inputClass} />
         </div>
 
         {/* Assignee & Category */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className={labelClass}>Assign To</label>
             <select
@@ -182,9 +176,7 @@ export default function TaskModal({
               className={inputClass}
             >
               <option value="">Unassigned</option>
-              {people.map(p => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
+              {people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </div>
           <div>
@@ -195,24 +187,15 @@ export default function TaskModal({
               className={inputClass}
             >
               <option value="">No Category</option>
-              {categories.map(c => (
-                <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
-              ))}
+              {categories.map(c => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}
             </select>
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200 dark:border-dark-border">
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            loading={loading}
-            onClick={handleSave}
-            disabled={!form.title.trim()}
-          >
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3 pt-2 border-t border-slate-200 dark:border-dark-border">
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="primary" loading={loading} onClick={handleSave} disabled={!form.title.trim()}>
             {task ? "Save Changes" : "Create Task"}
           </Button>
         </div>

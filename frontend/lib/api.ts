@@ -2,12 +2,20 @@ import axios from "axios";
 import {
   Task, Person, Category,
   DashboardStats, Notification,
-  TaskFormData, PersonFormData, CategoryFormData
+  TaskFormData, PersonFormData, CategoryFormData,
+  AuthTokenResponse, User,
 } from "./types";
 
 const api = axios.create({
   baseURL: "http://localhost:8000",
   headers: { "Content-Type": "application/json" },
+});
+
+// Attach JWT token from localStorage on every request
+api.interceptors.request.use((config) => {
+  const token = typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
 });
 
 // ─── TASKS ───────────────────────────────────────────
@@ -65,6 +73,20 @@ export const categoryApi = {
 
   delete: (id: number) =>
     api.delete(`/api/categories/${id}`).then(r => r.data),
+};
+
+// ─── AUTH ────────────────────────────────────────────
+export const authApi = {
+  signup: (name: string, email: string, password: string) =>
+    api.post<AuthTokenResponse>("/api/auth/signup", { name, email, password }).then(r => r.data),
+
+  login: (email: string, password: string) =>
+    api.post<AuthTokenResponse>("/api/auth/login", { email, password }).then(r => r.data),
+
+  me: (token: string) =>
+    axios.get<User>("http://localhost:8000/api/auth/me", {
+      headers: { Authorization: `Bearer ${token}` },
+    }).then(r => r.data),
 };
 
 // ─── DASHBOARD ───────────────────────────────────────

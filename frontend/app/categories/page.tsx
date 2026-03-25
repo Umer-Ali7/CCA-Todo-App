@@ -24,7 +24,20 @@ const inputClass = `
 
 const labelClass = "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5";
 
-const PRESET_ICONS   = ["📁","💼","🏠","🎯","🚀","💡","🛠️","📚","🎨","⚡","🌟","🔥","💰","🏋️","🎮"];
+const PRESET_ICONS = [
+  // Work & Productivity
+  "💼","📁","📊","📈","🗂️","📋","📌","🖥️","⌨️","🖨️",
+  // Creative & Learning
+  "🎨","✏️","📚","🎓","💡","🔬","🔭","🎭","🎬","🎵",
+  // Tech & Build
+  "🚀","🛠️","⚙️","🤖","💻","📱","🔌","🧩","🗜️","🛡️",
+  // Life & Health
+  "🏠","❤️","🏋️","🧘","🍎","💊","🌿","🛁","🌙","🧠",
+  // Finance & Goals
+  "💰","💳","🏆","🎯","📉","🏦","💹","🤝","⭐","👑",
+  // Fun & Hobbies
+  "🎮","🎲","⚽","🎸","🍕","✈️","📸","🌈","🎪","🎁",
+];
 const PRESET_COLORS  = [
   "#6366f1","#8b5cf6","#ec4899","#f43f5e",
   "#f97316","#eab308","#22c55e","#14b8a6",
@@ -72,12 +85,9 @@ export default function CategoriesPage() {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
         {[...Array(6)].map((_, i) => (
-          <div
-            key={i}
-            className="h-32 rounded-2xl bg-slate-200 dark:bg-slate-700 animate-pulse"
-          />
+          <div key={i} className="h-28 sm:h-32 rounded-2xl bg-slate-200 dark:bg-slate-700 animate-pulse" />
         ))}
       </div>
     );
@@ -87,9 +97,9 @@ export default function CategoriesPage() {
     <div className="space-y-5">
 
       {/* Top Bar */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-slate-500 dark:text-dark-text">
-          {categories.length} categories
+          {categories.length} {categories.length === 1 ? "category" : "categories"}
         </p>
         <Button variant="primary" onClick={handleCreate}>
           <HiPlus className="w-4 h-4" />
@@ -111,7 +121,7 @@ export default function CategoriesPage() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
           {categories.map(cat => (
             <div
               key={cat.id}
@@ -145,8 +155,8 @@ export default function CategoriesPage() {
                   </div>
                 </div>
 
-                {/* Actions */}
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                {/* Actions — visible on touch, hover on desktop */}
+                <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                   <button
                     onClick={() => handleEdit(cat)}
                     className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 transition-colors"
@@ -217,13 +227,13 @@ export default function CategoriesPage() {
           {/* Icon Picker */}
           <div>
             <label className={labelClass}>Icon</label>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-10 gap-1 max-h-48 overflow-y-auto pr-1">
               {PRESET_ICONS.map(icon => (
                 <button
                   key={icon}
                   onClick={() => setForm(p => ({ ...p, icon }))}
                   className={cn(
-                    "w-9 h-9 rounded-xl text-lg transition-all hover:scale-110",
+                    "w-9 h-9 rounded-xl text-lg transition-all hover:scale-110 flex items-center justify-center",
                     form.icon === icon
                       ? "ring-2 ring-primary-500 bg-primary-50 dark:bg-primary-900/30"
                       : "bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600"
